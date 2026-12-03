@@ -1,0 +1,115 @@
+name: Gerar APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Montar o projeto Android
+        run: |
+          set -e
+          mkdir -p android/app/src/main/java/com/kaue/cachecolhero android/app/src/main/assets android/app/src/main/res/mipmap-xxhdpi
+          cp index.html android/app/src/main/assets/index.html
+          ICON=''
+          if [ -f icon.png ]; then cp icon.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png; ICON='android:icon="@mipmap/ic_launcher"'; fi
+          cd android
+          echo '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' | base64 -d > ch.p12 || true
+          if ! keytool -list -keystore ch.p12 -storetype pkcs12 -storepass cachecol >/dev/null 2>&1; then
+            rm -f ch.p12
+            keytool -genkeypair -keystore ch.p12 -storetype pkcs12 -storepass cachecol -keypass cachecol -alias ch -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Cachecol Hero"
+          fi
+          cat > settings.gradle <<'EOF1'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = 'CachecolHero'
+          include ':app'
+          EOF1
+          cat > build.gradle <<'EOF2'
+          plugins { id 'com.android.application' version '8.5.2' apply false }
+          EOF2
+          echo 'org.gradle.jvmargs=-Xmx2048m' > gradle.properties
+          cat > app/build.gradle <<'EOF3'
+          plugins { id 'com.android.application' }
+          android {
+            namespace 'com.kaue.cachecolhero'
+            compileSdk 34
+            defaultConfig { applicationId 'com.kaue.cachecolhero'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+            signingConfigs { fixa { storeFile file('../ch.p12'); storePassword 'cachecol'; keyAlias 'ch'; keyPassword 'cachecol'; storeType 'pkcs12' } }
+            buildTypes { debug { signingConfig signingConfigs.fixa } }
+          }
+          EOF3
+          cat > app/src/main/AndroidManifest.xml <<EOF4
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <application android:label="Cachecol Hero" $ICON android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+              <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF4
+          cat > app/src/main/java/com/kaue/cachecolhero/MainActivity.java <<'EOF5'
+          package com.kaue.cachecolhero;
+          import android.app.Activity;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          public class MainActivity extends Activity {
+            WebView w;
+            @Override protected void onCreate(Bundle b) {
+              super.onCreate(b);
+              getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+              if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+              w = new WebView(this);
+              w.setBackgroundColor(0xFF10131F);
+              WebSettings s = w.getSettings();
+              s.setJavaScriptEnabled(true);
+              s.setDomStorageEnabled(true);
+              s.setMediaPlaybackRequiresUserGesture(false);
+              w.setWebViewClient(new WebViewClient());
+              w.setWebChromeClient(new WebChromeClient());
+              setContentView(w);
+              w.loadUrl("file:///android_asset/index.html");
+            }
+            @Override public void onWindowFocusChanged(boolean f) {
+              super.onWindowFocusChanged(f);
+              if (f) getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            }
+            @Override protected void onPause() {
+              w.evaluateJavascript("try{if(state=='play'||state=='next')openSP()}catch(e){}", null);
+              super.onPause();
+              w.onPause();
+            }
+            @Override protected void onResume() { super.onResume(); w.onResume(); }
+            @Override protected void onDestroy() { w.destroy(); super.onDestroy(); }
+          }
+          EOF5
+
+      - name: Compilar
+        run: gradle -p android assembleDebug --no-daemon
+      - name: Preparar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk cachecol-hero.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cachecol-hero-apk
+          path: cachecol-hero.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Cachecol Hero (build ${{ github.run_number }})
+          files: cachecol-hero.apk
